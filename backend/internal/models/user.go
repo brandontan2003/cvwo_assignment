@@ -1,12 +1,16 @@
 package models
 
-import "fmt"
+import (
+	"time"
+
+	"github.com/google/uuid"
+)
 
 type User struct {
-	ID   int    `json:"id"`
-	Name string `json:"name"`
-}
-
-func (user *User) Greet() string {
-	return fmt.Sprintf("Hello, I am %s", user.Name)
+	UserID       uuid.UUID `db:"user_id"`
+	DisplayName  *string   `db:"display_name"`
+	Username     string    `db:"username"`
+	IsDeleted    bool      `db:"is_deleted"`
+	PasswordHash string    `db:"password_hash"`
+	CreatedAt    time.Time `db:"created_at"`
 }
