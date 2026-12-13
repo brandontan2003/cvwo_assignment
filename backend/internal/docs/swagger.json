@@ -1,0 +1,362 @@
+{
+    "basePath": "/api",
+    "definitions": {
+        "ErrorResponse": {
+            "properties": {
+                "errorCode": {
+                    "example": "VALIDATION_FAILED",
+                    "type": "string"
+                },
+                "errorMessage": {
+                    "example": "username must be 3-30 characters",
+                    "type": "string"
+                }
+            },
+            "type": "object"
+        },
+        "LoginRequest": {
+            "properties": {
+                "username": {
+                    "type": "string"
+                },
+                "password": {
+                    "type": "string"
+                }
+            },
+            "type": "object"
+        },
+        "RegisterRequest": {
+            "properties": {
+                "username": {
+                    "type": "string"
+                },
+                "displayName": {
+                    "type": "string"
+                },
+                "password": {
+                    "type": "string"
+                }
+            },
+            "type": "object"
+        },
+        "SessionResponse": {
+            "properties": {
+                "userId": {
+                    "type": "string"
+                },
+                "username": {
+                    "type": "string"
+                },
+                "displayName": {
+                    "type": "string"
+                }
+            },
+            "type": "object"
+        },
+        "SuccessResponse-internal_handlers_auth_SessionResponse": {
+            "properties": {
+                "result": {
+                    "$ref": "#/definitions/SessionResponse"
+                }
+            },
+            "type": "object"
+        },
+        "SuccessResponse-internal_handlers_users_UserResponse": {
+            "properties": {
+                "result": {
+                    "$ref": "#/definitions/UserResponse"
+                }
+            },
+            "type": "object"
+        },
+        "UpdateMeRequest": {
+            "properties": {
+                "displayName": {
+                    "type": "string",
+                    "x-nullable": true
+                }
+            },
+            "type": "object"
+        },
+        "UserResponse": {
+            "properties": {
+                "userId": {
+                    "type": "string"
+                },
+                "username": {
+                    "type": "string"
+                },
+                "displayName": {
+                    "type": "string"
+                },
+                "createdAt": {
+                    "type": "string"
+                }
+            },
+            "type": "object"
+        }
+    },
+    "info": {
+        "contact": {},
+        "description": "Backend API for the CVWO 2027 web forum.\nAuth: register and login set an httpOnly access_token cookie holding a JWT. Protected routes read that cookie; there is no Authorization header, and browsers block pages from setting cookies, so Authorize cannot help. Call POST /auth/login on this page first: it is served from the same origin, so the browser sends the cookie on later requests by itself.\nResponses: success is { \"result\": T } where T is an object or a list (never null); errors are { \"errorCode\": \"SOME_CODE\", \"errorMessage\": \"...\" }. Switch on errorCode, not on the message.",
+        "title": "CVWO Forum API",
+        "version": "0.1.0"
+    },
+    "paths": {
+        "/auth/login": {
+            "post": {
+                "consumes": [
+                    "application/json"
+                ],
+                "description": "Sets the access_token session cookie. Unknown username and wrong password return the same 401.",
+                "parameters": [
+                    {
+                        "description": "Credentials",
+                        "in": "body",
+                        "name": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/LoginRequest"
+                        }
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/SuccessResponse-internal_handlers_auth_SessionResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Invalid username or password",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    }
+                },
+                "summary": "Log in",
+                "tags": [
+                    "auth"
+                ]
+            }
+        },
+        "/auth/logout": {
+            "post": {
+                "description": "Clears the session cookie. A copy of the token stays valid until it expires.",
+                "responses": {
+                    "204": {
+                        "description": "Logged out; cookie cleared"
+                    }
+                },
+                "summary": "Log out",
+                "tags": [
+                    "auth"
+                ]
+            }
+        },
+        "/auth/register": {
+            "post": {
+                "consumes": [
+                    "application/json"
+                ],
+                "description": "Sets the access_token session cookie.",
+                "parameters": [
+                    {
+                        "description": "New account",
+                        "in": "body",
+                        "name": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/RegisterRequest"
+                        }
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "$ref": "#/definitions/SuccessResponse-internal_handlers_auth_SessionResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Malformed JSON, unknown field, or failed validation",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Username already taken",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    }
+                },
+                "summary": "Create an account and log in",
+                "tags": [
+                    "auth"
+                ]
+            }
+        },
+        "/users/me": {
+            "get": {
+                "description": "Requires login (access_token cookie).",
+                "produces": [
+                    "application/json"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/SuccessResponse-internal_handlers_users_UserResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Not logged in or session expired",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    }
+                },
+                "summary": "Get the logged-in user",
+                "tags": [
+                    "users"
+                ]
+            },
+            "patch": {
+                "consumes": [
+                    "application/json"
+                ],
+                "description": "Requires login (access_token cookie). Partial update: only fields present in the body change. displayName: omitted leaves it unchanged; null or \"\" clears it.",
+                "parameters": [
+                    {
+                        "description": "New profile",
+                        "in": "body",
+                        "name": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/UpdateMeRequest"
+                        }
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/SuccessResponse-internal_handlers_users_UserResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    }
+                },
+                "summary": "Update your own profile",
+                "tags": [
+                    "users"
+                ]
+            }
+        },
+        "/users/{userID}": {
+            "get": {
+                "description": "Requires login (access_token cookie).",
+                "parameters": [
+                    {
+                        "description": "User ID",
+                        "format": "uuid",
+                        "in": "path",
+                        "name": "userID",
+                        "required": true,
+                        "type": "string"
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/SuccessResponse-internal_handlers_users_UserResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid user ID",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "User not found",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/ErrorResponse"
+                        }
+                    }
+                },
+                "summary": "Get a user's public profile",
+                "tags": [
+                    "users"
+                ]
+            }
+        }
+    },
+    "swagger": "2.0"
+}
