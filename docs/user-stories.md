@@ -17,7 +17,7 @@ Priorities use MoSCoW (Must, Should, Could). Every create, edit and delete story
 | [US-07](#us-07) | As a guest, I want to see a list of all topics so that I can find a discussion I'm interested in. | Must | Final (24 Jan) |
 | [US-08](#us-08) | As a registered user, I want to create a new topic so that there is a place for discussions on a subject that isn't covered yet. | Must | Final (24 Jan) |
 | [US-09](#us-09) | As a topic creator, I want to edit my topic's title and description so that the topic stays accurate as the discussion changes. | Must | Final (24 Jan) |
-| [US-10](#us-10) | As a topic creator, I want to delete my topic when it has no visible posts so that I can remove a topic I created by mistake. | Must | Final (24 Jan) |
+| [US-10](#us-10) | As a topic creator, I want to delete my topic when it has no posts so that I can remove a topic I created by mistake. | Must | Final (24 Jan) |
 | [US-11](#us-11) | As a guest, I want to see the posts in a topic so that I can follow the discussion on that subject. | Must | Final (24 Jan) |
 | [US-12](#us-12) | As a guest, I want to read a post so that I can see the full post before joining the discussion. | Must | Final (24 Jan) |
 | [US-13](#us-13) | As a registered user, I want to create a post in a topic so that I can start a discussion with others. | Must | Final (24 Jan) |
@@ -256,7 +256,7 @@ Priorities use MoSCoW (Must, Should, Could). Every create, edit and delete story
 
 ### US-10
 
-**As a topic creator, I want to delete my topic when it has no visible posts so that I can remove a topic I created by mistake.**
+**As a topic creator, I want to delete my topic when it has no posts so that I can remove a topic I created by mistake.**
 
 - **Priority:** Must
 - **Milestone:** Final (24 Jan)
@@ -266,10 +266,10 @@ Priorities use MoSCoW (Must, Should, Could). Every create, edit and delete story
 
 **Acceptance criteria**
 
-- **Given** I created the topic and it has no visible posts (none, or all deleted)  
+- **Given** I created the topic and it has no posts  
   **When** I confirm 'Delete topic'  
-  **Then** the topic and its deleted posts are permanently removed, it disappears from the topic list, its URL shows 'Topic not found', and I return to the topic list
-- **Given** the topic has at least one visible post  
+  **Then** the topic is permanently removed, it disappears from the topic list, its URL shows 'Topic not found', and I return to the topic list
+- **Given** the topic has at least one post  
   **When** I try to delete it  
   **Then** the API returns 409 TOPIC_NOT_EMPTY and I see 'Topics with posts can't be deleted'
 - **Given** someone creates a post while I am deleting the topic  
@@ -302,9 +302,6 @@ Priorities use MoSCoW (Must, Should, Could). Every create, edit and delete story
 - **Given** the topic doesn't exist  
   **When** I open its URL  
   **Then** I see a 'Topic not found' page (API 404)
-- **Given** a post was deleted  
-  **When** the list loads  
-  **Then** it isn't shown
 
 ### US-12
 
@@ -385,8 +382,11 @@ Priorities use MoSCoW (Must, Should, Could). Every create, edit and delete story
 **Acceptance criteria**
 
 - **Given** I wrote the post  
+  **When** I click 'Delete'  
+  **Then** a dialog warns that the post and all its comments will be permanently deleted
+- **Given** I wrote the post  
   **When** I confirm 'Delete'  
-  **Then** it is soft-deleted, disappears from the topic, and its URL shows 'Post not found'
+  **Then** the post and all its comments are permanently removed in one transaction, it disappears from the topic, and its URL shows 'Post not found'
 - **Given** I am not logged in  
   **When** I send the request  
   **Then** the API returns 401 and nothing changes
@@ -432,9 +432,6 @@ Priorities use MoSCoW (Must, Should, Could). Every create, edit and delete story
 - **Given** I open a post  
   **When** its comments load  
   **Then** I see each comment's text, author, time and an 'edited' marker if changed, oldest first
-- **Given** a comment was deleted  
-  **When** the comments load  
-  **Then** it isn't shown
 - **Given** the post has no comments  
   **When** the comments load  
   **Then** I see 'No comments yet'
@@ -504,7 +501,7 @@ Priorities use MoSCoW (Must, Should, Could). Every create, edit and delete story
 
 - **Given** I wrote the comment  
   **When** I confirm 'Delete'  
-  **Then** it is soft-deleted and no longer shown under the post
+  **Then** it is permanently removed and no longer shown under the post
 - **Given** I am not logged in  
   **When** I send the request  
   **Then** the API returns 401 and nothing changes
