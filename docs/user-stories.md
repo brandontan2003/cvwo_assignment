@@ -4,32 +4,43 @@ Full user stories and acceptance criteria for the CVWO 2027 web forum. The mid-a
 
 Priorities use MoSCoW (Must, Should, Could). Every create, edit and delete story also has: **Given** the user is not logged in, **When** they send the request, **Then** the API returns 401. All API paths are prefixed with `/api`.
 
+## Timeline
+
+| Stage | Dates | Stories | Focus |
+|---|---|---|---|
+| Stage 1 | Until 27 Dec | US-01 to US-05 | Auth and profile; first skeleton deploy with CI/CD |
+| Stage 2 | 28 Dec to 5 Jan | US-07 to US-13 | Topics; browse, read and create posts |
+| Stage 3 | 6 to 14 Jan | US-14 to US-20 | Edit and delete posts, comments, ownership checks |
+| Stage 4 | 15 to 24 Jan | US-06, US-21, US-22 (if time) | Full deployment, README, final write-up |
+
+The mid-assignment write-up is due 3 Jan (during Stage 2); the final submission is due 24 Jan.
+
 ## Summary
 
-| ID | User story | Priority | Milestone |
+| ID | User story | Priority | Stage |
 |---|---|---|---|
-| [US-01](#us-01) | As a guest, I want to register with a username and password so that I have an identity that my posts and comments are attributed to. | Must | Mid (3 Jan) |
-| [US-02](#us-02) | As a registered user, I want to log in with my username and password so that I can post, comment and manage my own content. | Must | Mid (3 Jan) |
-| [US-03](#us-03) | As a registered user, I want to log out so that nobody else using this device can act as me. | Must | Mid (3 Jan) |
-| [US-04](#us-04) | As a registered user, I want to view my profile so that I can check how other users see me. | Should | Mid (3 Jan) |
-| [US-05](#us-05) | As a registered user, I want to change my display name so that other users see the name I want to be known by. | Should | Mid (3 Jan) |
-| [US-06](#us-06) | As a registered user, I want to delete my account so that I can leave the forum when I no longer use it. | Could | Stretch |
-| [US-07](#us-07) | As a guest, I want to see a list of all topics so that I can find a discussion I'm interested in. | Must | Final (24 Jan) |
-| [US-08](#us-08) | As a registered user, I want to create a new topic so that there is a place for discussions on a subject that isn't covered yet. | Must | Final (24 Jan) |
-| [US-09](#us-09) | As a topic creator, I want to edit my topic's title and description so that the topic stays accurate as the discussion changes. | Must | Final (24 Jan) |
-| [US-10](#us-10) | As a topic creator, I want to delete my topic when it has no posts so that I can remove a topic I created by mistake. | Must | Final (24 Jan) |
-| [US-11](#us-11) | As a guest, I want to see the posts in a topic so that I can follow the discussion on that subject. | Must | Final (24 Jan) |
-| [US-12](#us-12) | As a guest, I want to read a post so that I can see the full post before joining the discussion. | Must | Final (24 Jan) |
-| [US-13](#us-13) | As a registered user, I want to create a post in a topic so that I can start a discussion with others. | Must | Final (24 Jan) |
-| [US-14](#us-14) | As a post author, I want to edit my own post so that I can fix mistakes or add information without starting a new post. | Must | Final (24 Jan) |
-| [US-15](#us-15) | As a post author, I want to delete my own post so that I can remove something I no longer want public. | Must | Final (24 Jan) |
-| [US-16](#us-16) | As a registered user, I want to be the only one who can edit or delete my posts and comments so that nobody can change or remove what I wrote. | Must | Final (24 Jan) |
-| [US-17](#us-17) | As a guest, I want to see the comments on a post so that I can follow the replies before adding my own. | Must | Final (24 Jan) |
-| [US-18](#us-18) | As a registered user, I want to comment on a post so that I can reply to the discussion. | Must | Final (24 Jan) |
-| [US-19](#us-19) | As a comment author, I want to edit my own comment so that I can correct what I said. | Must | Final (24 Jan) |
-| [US-20](#us-20) | As a comment author, I want to delete my own comment so that I can take back something I no longer want to say. | Must | Final (24 Jan) |
-| [US-21](#us-21) | As a guest, I want to sign in with my Google account so that I don't need to create and remember another password. | Could | Final (24 Jan) |
-| [US-22](#us-22) | As a registered user, I want to stay logged in on my device until I log out so that I don't have to keep re-entering my password, and logging out really ends my session. | Could | Stretch |
+| [US-01](#us-01) | As a guest, I want to register with a username and password so that I have an identity that my posts and comments are attributed to. | Must | Stage 1 |
+| [US-02](#us-02) | As a registered user, I want to log in with my username and password so that I can post, comment and manage my own content. | Must | Stage 1 |
+| [US-03](#us-03) | As a registered user, I want to log out so that nobody else using this device can act as me. | Must | Stage 1 |
+| [US-04](#us-04) | As a registered user, I want to view my profile so that I can check how other users see me. | Should | Stage 1 |
+| [US-05](#us-05) | As a registered user, I want to change my display name so that other users see the name I want to be known by. | Should | Stage 1 |
+| [US-06](#us-06) | As a registered user, I want to delete my account so that I can leave the forum when I no longer use it. | Could | Stage 4 |
+| [US-07](#us-07) | As a guest, I want to see a list of all topics so that I can find a discussion I'm interested in. | Must | Stage 2 |
+| [US-08](#us-08) | As a registered user, I want to create a new topic so that there is a place for discussions on a subject that isn't covered yet. | Must | Stage 2 |
+| [US-09](#us-09) | As a topic creator, I want to edit my topic's title and description so that the topic stays accurate as the discussion changes. | Must | Stage 2 |
+| [US-10](#us-10) | As a topic creator, I want to delete my topic when it has no posts so that I can remove a topic I created by mistake. | Must | Stage 2 |
+| [US-11](#us-11) | As a guest, I want to see the posts in a topic so that I can follow the discussion on that subject. | Must | Stage 2 |
+| [US-12](#us-12) | As a guest, I want to read a post so that I can see the full post before joining the discussion. | Must | Stage 2 |
+| [US-13](#us-13) | As a registered user, I want to create a post in a topic so that I can start a discussion with others. | Must | Stage 2 |
+| [US-14](#us-14) | As a post author, I want to edit my own post so that I can fix mistakes or add information without starting a new post. | Must | Stage 3 |
+| [US-15](#us-15) | As a post author, I want to delete my own post so that I can remove something I no longer want public. | Must | Stage 3 |
+| [US-16](#us-16) | As a registered user, I want to be the only one who can edit or delete my posts and comments so that nobody can change or remove what I wrote. | Must | Stage 3 |
+| [US-17](#us-17) | As a guest, I want to see the comments on a post so that I can follow the replies before adding my own. | Must | Stage 3 |
+| [US-18](#us-18) | As a registered user, I want to comment on a post so that I can reply to the discussion. | Must | Stage 3 |
+| [US-19](#us-19) | As a comment author, I want to edit my own comment so that I can correct what I said. | Must | Stage 3 |
+| [US-20](#us-20) | As a comment author, I want to delete my own comment so that I can take back something I no longer want to say. | Must | Stage 3 |
+| [US-21](#us-21) | As a guest, I want to sign in with my Google account so that I don't need to create and remember another password. | Could | Stage 4 |
+| [US-22](#us-22) | As a registered user, I want to stay logged in on my device until I log out so that I don't have to keep re-entering my password, and logging out really ends my session. | Could | Stage 4 |
 
 
 ## Authentication
@@ -39,7 +50,7 @@ Priorities use MoSCoW (Must, Should, Could). Every create, edit and delete story
 **As a guest, I want to register with a username and password so that I have an identity that my posts and comments are attributed to.**
 
 - **Priority:** Must
-- **Milestone:** Mid (3 Jan)
+- **Stage:** Stage 1
 - **Brief requirement:** Authentication
 - **API:** `POST /auth/register`
 - **Page:** /register page
@@ -64,7 +75,7 @@ Priorities use MoSCoW (Must, Should, Could). Every create, edit and delete story
 **As a registered user, I want to log in with my username and password so that I can post, comment and manage my own content.**
 
 - **Priority:** Must
-- **Milestone:** Mid (3 Jan)
+- **Stage:** Stage 1
 - **Brief requirement:** Authentication
 - **API:** `POST /auth/login`
 - **Page:** /login page
@@ -89,7 +100,7 @@ Priorities use MoSCoW (Must, Should, Could). Every create, edit and delete story
 **As a registered user, I want to log out so that nobody else using this device can act as me.**
 
 - **Priority:** Must
-- **Milestone:** Mid (3 Jan)
+- **Stage:** Stage 1
 - **Brief requirement:** Authentication
 - **API:** `POST /auth/logout`
 - **Page:** Header on every page ('Log out' button)
@@ -110,7 +121,7 @@ Priorities use MoSCoW (Must, Should, Could). Every create, edit and delete story
 **As a registered user, I want to view my profile so that I can check how other users see me.**
 
 - **Priority:** Should
-- **Milestone:** Mid (3 Jan)
+- **Stage:** Stage 1
 - **Brief requirement:** Extra feature
 - **API:** `GET /users/me`
 - **Page:** /profile page
@@ -132,7 +143,7 @@ Priorities use MoSCoW (Must, Should, Could). Every create, edit and delete story
 **As a registered user, I want to change my display name so that other users see the name I want to be known by.**
 
 - **Priority:** Should
-- **Milestone:** Mid (3 Jan)
+- **Stage:** Stage 1
 - **Brief requirement:** Extra feature
 - **API:** `PATCH /users/me`
 - **Page:** /profile page
@@ -157,7 +168,7 @@ Priorities use MoSCoW (Must, Should, Could). Every create, edit and delete story
 **As a registered user, I want to delete my account so that I can leave the forum when I no longer use it.**
 
 - **Priority:** Could
-- **Milestone:** Stretch
+- **Stage:** Stage 4
 - **Brief requirement:** Extra feature
 - **API:** `DELETE /users/me`
 - **Page:** /profile page
@@ -190,7 +201,7 @@ Priorities use MoSCoW (Must, Should, Could). Every create, edit and delete story
 **As a guest, I want to see a list of all topics so that I can find a discussion I'm interested in.**
 
 - **Priority:** Must
-- **Milestone:** Final (24 Jan)
+- **Stage:** Stage 2
 - **Brief requirement:** Topic CRUD
 - **API:** `GET /topics`
 - **Page:** /topics page (home)
@@ -209,7 +220,7 @@ Priorities use MoSCoW (Must, Should, Could). Every create, edit and delete story
 **As a registered user, I want to create a new topic so that there is a place for discussions on a subject that isn't covered yet.**
 
 - **Priority:** Must
-- **Milestone:** Final (24 Jan)
+- **Stage:** Stage 2
 - **Brief requirement:** Topic CRUD
 - **API:** `POST /topics`
 - **Page:** /topics page ('Create topic' dialog)
@@ -234,7 +245,7 @@ Priorities use MoSCoW (Must, Should, Could). Every create, edit and delete story
 **As a topic creator, I want to edit my topic's title and description so that the topic stays accurate as the discussion changes.**
 
 - **Priority:** Must
-- **Milestone:** Final (24 Jan)
+- **Stage:** Stage 2
 - **Brief requirement:** Topic CRUD
 - **API:** `PATCH /topics/{topicId}`
 - **Page:** /topics/{topicId} page (Edit button, creator only)
@@ -259,7 +270,7 @@ Priorities use MoSCoW (Must, Should, Could). Every create, edit and delete story
 **As a topic creator, I want to delete my topic when it has no posts so that I can remove a topic I created by mistake.**
 
 - **Priority:** Must
-- **Milestone:** Final (24 Jan)
+- **Stage:** Stage 2
 - **Brief requirement:** Topic CRUD
 - **API:** `DELETE /topics/{topicId}`
 - **Page:** /topics/{topicId} page (Delete button, creator only)
@@ -289,7 +300,7 @@ Priorities use MoSCoW (Must, Should, Could). Every create, edit and delete story
 **As a guest, I want to see the posts in a topic so that I can follow the discussion on that subject.**
 
 - **Priority:** Must
-- **Milestone:** Final (24 Jan)
+- **Stage:** Stage 2
 - **Brief requirement:** Post CRUD
 - **API:** `GET /topics/{topicId}`, `GET /topics/{topicId}/posts?page=&pageSize=`
 - **Page:** /topics/{topicId} page
@@ -308,7 +319,7 @@ Priorities use MoSCoW (Must, Should, Could). Every create, edit and delete story
 **As a guest, I want to read a post so that I can see the full post before joining the discussion.**
 
 - **Priority:** Must
-- **Milestone:** Final (24 Jan)
+- **Stage:** Stage 2
 - **Brief requirement:** Post CRUD
 - **API:** `GET /posts/{postId}`
 - **Page:** /posts/{postId} page
@@ -327,7 +338,7 @@ Priorities use MoSCoW (Must, Should, Could). Every create, edit and delete story
 **As a registered user, I want to create a post in a topic so that I can start a discussion with others.**
 
 - **Priority:** Must
-- **Milestone:** Final (24 Jan)
+- **Stage:** Stage 2
 - **Brief requirement:** Post CRUD
 - **API:** `POST /topics/{topicId}/posts`
 - **Page:** /topics/{topicId} page ('New post' button)
@@ -352,7 +363,7 @@ Priorities use MoSCoW (Must, Should, Could). Every create, edit and delete story
 **As a post author, I want to edit my own post so that I can fix mistakes or add information without starting a new post.**
 
 - **Priority:** Must
-- **Milestone:** Final (24 Jan)
+- **Stage:** Stage 3
 - **Brief requirement:** Post CRUD
 - **API:** `PATCH /posts/{postId}`
 - **Page:** /posts/{postId} page (Edit button, author only)
@@ -374,7 +385,7 @@ Priorities use MoSCoW (Must, Should, Could). Every create, edit and delete story
 **As a post author, I want to delete my own post so that I can remove something I no longer want public.**
 
 - **Priority:** Must
-- **Milestone:** Final (24 Jan)
+- **Stage:** Stage 3
 - **Brief requirement:** Post CRUD
 - **API:** `DELETE /posts/{postId}`
 - **Page:** /posts/{postId} page (Delete button, author only)
@@ -398,7 +409,7 @@ Priorities use MoSCoW (Must, Should, Could). Every create, edit and delete story
 **As a registered user, I want to be the only one who can edit or delete my posts and comments so that nobody can change or remove what I wrote.**
 
 - **Priority:** Must
-- **Milestone:** Final (24 Jan)
+- **Stage:** Stage 3
 - **Brief requirement:** Only owners edit/delete posts & comments (backend-enforced)
 - **API:** `PATCH /posts/{postId}`, `DELETE /posts/{postId}`, `PATCH /comments/{commentId}`, `DELETE /comments/{commentId}`
 - **Page:** /posts/{postId} page (Edit/Delete hidden for non-authors)
@@ -422,7 +433,7 @@ Priorities use MoSCoW (Must, Should, Could). Every create, edit and delete story
 **As a guest, I want to see the comments on a post so that I can follow the replies before adding my own.**
 
 - **Priority:** Must
-- **Milestone:** Final (24 Jan)
+- **Stage:** Stage 3
 - **Brief requirement:** Comment CRUD
 - **API:** `GET /posts/{postId}/comments`
 - **Page:** /posts/{postId} page (comment section)
@@ -444,7 +455,7 @@ Priorities use MoSCoW (Must, Should, Could). Every create, edit and delete story
 **As a registered user, I want to comment on a post so that I can reply to the discussion.**
 
 - **Priority:** Must
-- **Milestone:** Final (24 Jan)
+- **Stage:** Stage 3
 - **Brief requirement:** Comment CRUD
 - **API:** `POST /posts/{postId}/comments`
 - **Page:** /posts/{postId} page (comment box)
@@ -469,7 +480,7 @@ Priorities use MoSCoW (Must, Should, Could). Every create, edit and delete story
 **As a comment author, I want to edit my own comment so that I can correct what I said.**
 
 - **Priority:** Must
-- **Milestone:** Final (24 Jan)
+- **Stage:** Stage 3
 - **Brief requirement:** Comment CRUD
 - **API:** `PATCH /comments/{commentId}`
 - **Page:** /posts/{postId} page (Edit on comment, author only)
@@ -492,7 +503,7 @@ Priorities use MoSCoW (Must, Should, Could). Every create, edit and delete story
 **As a comment author, I want to delete my own comment so that I can take back something I no longer want to say.**
 
 - **Priority:** Must
-- **Milestone:** Final (24 Jan)
+- **Stage:** Stage 3
 - **Brief requirement:** Comment CRUD
 - **API:** `DELETE /comments/{commentId}`
 - **Page:** /posts/{postId} page (Delete on comment, author only)
@@ -513,7 +524,7 @@ Priorities use MoSCoW (Must, Should, Could). Every create, edit and delete story
 **As a guest, I want to sign in with my Google account so that I don't need to create and remember another password.**
 
 - **Priority:** Could
-- **Milestone:** Final (24 Jan)
+- **Stage:** Stage 4
 - **Brief requirement:** Extra feature
 - **API:** `GET /auth/google`, `GET /auth/google/callback`
 - **Page:** /login page ('Continue with Google' button); /register page ('Continue with Google' button)
@@ -538,7 +549,7 @@ Priorities use MoSCoW (Must, Should, Could). Every create, edit and delete story
 **As a registered user, I want to stay logged in on my device until I log out so that I don't have to keep re-entering my password, and logging out really ends my session.**
 
 - **Priority:** Could
-- **Milestone:** Stretch
+- **Stage:** Stage 4
 - **Brief requirement:** Extra feature
 - **API:** `POST /auth/refresh`, `POST /auth/logout` (revokes the refresh token)
 - **Page:** No page (runs in the background)
