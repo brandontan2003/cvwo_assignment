@@ -59,7 +59,8 @@ func (h *Handler) HandleRegister(w http.ResponseWriter, r *http.Request) {
 		api.WriteInternalError(w, "hash password", err)
 		return
 	}
-	id, err := uuid.NewV7()
+	hashStr := string(hash)
+	id, err := uuid.NewRandom() // v4: fully random, so IDs reveal neither order nor creation time
 	if err != nil {
 		api.WriteInternalError(w, "generate user id", err)
 		return
@@ -69,7 +70,7 @@ func (h *Handler) HandleRegister(w http.ResponseWriter, r *http.Request) {
 		UserID:       id,
 		Username:     req.Username,
 		DisplayName:  req.DisplayName,
-		PasswordHash: string(hash),
+		PasswordHash: &hashStr,
 	})
 	switch {
 	case errors.Is(err, dataaccess.ErrUsernameTaken):
@@ -121,8 +122,16 @@ func (h *Handler) HandleLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Google-only accounts have no password: treat like a wrong password,
+	// still running bcrypt so the response time doesn't reveal the difference.
+	if user.PasswordHash == nil {
+		_ = bcrypt.CompareHashAndPassword(dummyHash, []byte(req.Password))
+		api.WriteError(w, http.StatusUnauthorized, api.CodeInvalidCredentials, invalidCredentials)
+		return
+	}
+
 	// Same message for "no such user" and "wrong password": don't reveal which.
-	if bcrypt.CompareHashAndPassword([]byte(user.PasswordHash), []byte(req.Password)) != nil {
+	if bcrypt.CompareHashAndPassword([]byte(*user.PasswordHash), []byte(req.Password)) != nil {
 		api.WriteError(w, http.StatusUnauthorized, api.CodeInvalidCredentials, invalidCredentials)
 		return
 	}

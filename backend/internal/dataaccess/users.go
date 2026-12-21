@@ -22,7 +22,7 @@ const pgUniqueViolation = "23505"
 
 // userColumns must list exactly the db-tagged fields of models.User,
 // because pgx.RowToStructByName matches them strictly in both directions.
-const userColumns = `user_id, display_name, username, is_deleted, password_hash, created_at`
+const userColumns = `user_id, display_name, username, is_deleted, password_hash, google_sub, created_at, updated_at`
 
 func CreateUser(ctx context.Context, db *pgxpool.Pool, u models.User) (models.User, error) {
 	rows, _ := db.Query(ctx,
