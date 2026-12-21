@@ -8,7 +8,7 @@ Priorities use MoSCoW (Must, Should, Could). Every create, edit and delete story
 
 | Stage | Dates | Stories | Focus |
 |---|---|---|---|
-| Stage 1 | Until 27 Dec | US-01 to US-05 | Auth and profile; first skeleton deploy with CI/CD |
+| Stage 1 | Until 27 Dec | US-01 to US-05 | Auth and profile |
 | Stage 2 | 28 Dec to 5 Jan | US-07 to US-13 | Topics; browse, read and create posts |
 | Stage 3 | 6 to 14 Jan | US-14 to US-20 | Edit and delete posts, comments, ownership checks |
 | Stage 4 | 15 to 24 Jan | US-06, US-21, US-22 (if time) | Full deployment, README, final write-up |
