@@ -554,6 +554,8 @@ The mid-assignment write-up is due 3 Jan (during Stage 2); the final submission 
 - **API:** `POST /auth/refresh`, `POST /auth/logout` (revokes the refresh token)
 - **Page:** No page (runs in the background)
 
+This story replaces the 7-day session limit in US-02 with a 30-day refresh token.
+
 **Acceptance criteria**
 
 - **Given** I am logged in  
