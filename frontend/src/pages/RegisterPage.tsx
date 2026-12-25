@@ -1,9 +1,11 @@
 import AuthCard from "../components/AuthCard";
 import { useAuth } from "../auth/AuthContext";
-import { useRedirectTarget } from "../auth/useRedirectTarget";
 import {
     MAX_DISPLAY_NAME,
+    MAX_PASSWORD,
+    MAX_USERNAME,
     MIN_PASSWORD,
+    MIN_USERNAME,
     checkDisplayName,
     checkPassword,
     checkUsername,
@@ -26,7 +28,6 @@ type FieldErrors = {
 const RegisterPage: React.FC = () => {
     const auth = useAuth();
     const navigate = useNavigate();
-    const target = useRedirectTarget();
 
     const [username, setUsername] = useState("");
     const [displayName, setDisplayName] = useState("");
@@ -36,7 +37,7 @@ const RegisterPage: React.FC = () => {
     const [formError, setFormError] = useState<string | null>(null);
     const [submitting, setSubmitting] = useState(false);
 
-    if (auth.status === "loggedIn") return <Navigate to={target} replace />;
+    if (auth.status === "loggedIn") return <Navigate to="/" replace />;
 
     const validate = (): FieldErrors => {
         const errors: FieldErrors = {};
@@ -65,7 +66,7 @@ const RegisterPage: React.FC = () => {
                 displayName: displayNameOrNull(displayName),
                 password,
             });
-            navigate(target, { replace: true });
+            navigate("/", { replace: true });
         } catch (err) {
             // Put the error next to the field it belongs to when we know which one.
             if (isApiError(err) && err.code === "USERNAME_TAKEN") {
@@ -88,7 +89,10 @@ const RegisterPage: React.FC = () => {
                         value={username}
                         onChange={(e) => setUsername(e.target.value)}
                         error={!!fieldErrors.username}
-                        helperText={fieldErrors.username ?? "Letters, digits and underscores. Can't be changed later."}
+                        helperText={
+                            fieldErrors.username ??
+                            `${MIN_USERNAME}-${MAX_USERNAME} characters, no emoji. Can't be changed later.`
+                        }
                         autoComplete="username"
                         autoFocus
                         required
@@ -110,7 +114,7 @@ const RegisterPage: React.FC = () => {
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         error={!!fieldErrors.password}
-                        helperText={fieldErrors.password ?? `At least ${MIN_PASSWORD} characters.`}
+                        helperText={fieldErrors.password ?? `${MIN_PASSWORD}-${MAX_PASSWORD} characters.`}
                         autoComplete="new-password"
                         required
                     />
@@ -129,9 +133,7 @@ const RegisterPage: React.FC = () => {
                     </Button>
                     <Typography variant="body2">
                         {"Already have an account? "}
-                        <Link to="/login" state={{ from: target }}>
-                            {"Log in"}
-                        </Link>
+                        <Link to="/login">{"Log in"}</Link>
                     </Typography>
                 </Stack>
             </Box>

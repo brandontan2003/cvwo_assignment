@@ -13,7 +13,7 @@ const Header: React.FC = () => {
     const handleLogout = async () => {
         try {
             await auth.logout();
-            navigate("/");
+            navigate("/login");
         } catch (err) {
             // Only the server can clear an httpOnly cookie. If logout failed we
             // are still logged in, so say so rather than pretend otherwise.
