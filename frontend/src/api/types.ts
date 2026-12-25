@@ -23,6 +23,7 @@ export const SERVER_ERROR_CODES = [
     "INVALID_PAGINATION",
     "NOT_FOUND",
     "METHOD_NOT_ALLOWED",
+    "CROSS_ORIGIN_REQUEST",
     // Auth
     "NOT_LOGGED_IN",
     "SESSION_EXPIRED",

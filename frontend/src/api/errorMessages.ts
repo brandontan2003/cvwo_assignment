@@ -17,6 +17,7 @@ const MESSAGES = {
     INVALID_PAGINATION: "That page doesn't exist.",
     NOT_FOUND: "That page doesn't exist.",
     METHOD_NOT_ALLOWED: "Something went wrong. Please try again.",
+    CROSS_ORIGIN_REQUEST: "Something went wrong sending your request. Please refresh and try again.",
     NOT_LOGGED_IN: "Please log in to continue.",
     SESSION_EXPIRED: "Your session has expired. Please log in again.",
     INVALID_CREDENTIALS: "Invalid username or password",

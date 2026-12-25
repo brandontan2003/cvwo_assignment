@@ -16,6 +16,15 @@ func Setup(h routes.Handlers, docsEnabled bool) chi.Router {
 	r.Use(middleware.RequestID)
 	r.Use(middleware.Logger)
 	r.Use(middleware.Recoverer) // a panic in one request returns 500 instead of crashing the server
+	// SameSite=Strict keeps the session cookie off requests from other sites,
+	// but login, register and logout don't need that cookie, so another site
+	// could still submit them from a hidden form. Reject unsafe-method
+	// requests the browser marks as cross-origin.
+	protection := http.NewCrossOriginProtection()
+	protection.SetDenyHandler(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		api.WriteError(w, http.StatusForbidden, api.CodeCrossOriginRequest, "cross-origin request blocked")
+	}))
+	r.Use(protection.Handler)
 	r.NotFound(func(w http.ResponseWriter, _ *http.Request) {
 		api.WriteError(w, http.StatusNotFound, api.CodeNotFound, "no such endpoint")
 	})

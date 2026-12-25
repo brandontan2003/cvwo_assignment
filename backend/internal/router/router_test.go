@@ -225,3 +225,145 @@ func TestExistingRoutesStillAnswer(t *testing.T) {
 		assertEnvelope(t, rec, http.StatusUnauthorized, "NOT_LOGGED_IN", "not logged in")
 	})
 }
+
+// send is like do, but lets a test set headers and a JSON body. A request
+// from httptest.NewRequest has Host "example.com".
+func (e *env) send(method, path, body string, headers map[string]string, withCookie bool) *httptest.ResponseRecorder {
+	req := httptest.NewRequest(method, path, strings.NewReader(body))
+	if body != "" {
+		req.Header.Set("Content-Type", "application/json")
+	}
+	for k, v := range headers {
+		req.Header.Set(k, v)
+	}
+	if withCookie {
+		req.AddCookie(e.cookie)
+	}
+	rec := httptest.NewRecorder()
+	e.handler.ServeHTTP(rec, req)
+	return rec
+}
+
+const (
+	loginBody    = `{"username":"alice","password":"correct horse battery"}`
+	registerBody = `{"username":"alice","password":"correct horse battery"}`
+	patchBody    = `{"displayName":"Alice"}`
+)
+
+type crossCase struct {
+	name, path, body string
+}
+
+var stateChangingAuthCases = []crossCase{
+	{"login", "/api/auth/login", loginBody},
+	{"register", "/api/auth/register", registerBody},
+	{"logout", "/api/auth/logout", ""},
+}
+
+func assertBlocked(t *testing.T, e *env, rec *httptest.ResponseRecorder) {
+	t.Helper()
+	assertEnvelope(t, rec, http.StatusForbidden, "CROSS_ORIGIN_REQUEST", "cross-origin request blocked")
+	if c := rec.Header().Values("Set-Cookie"); len(c) != 0 {
+		t.Errorf("Set-Cookie = %v, want none", c)
+	}
+	if e.authStore.calls+e.usersStore.calls != 0 {
+		t.Errorf("store was called for a blocked request")
+	}
+}
+
+func TestCrossSiteAuthPostsAreBlocked(t *testing.T) {
+	for _, tc := range stateChangingAuthCases {
+		t.Run(tc.name+" with Sec-Fetch-Site cross-site", func(t *testing.T) {
+			e := newEnv(t)
+			rec := e.send(http.MethodPost, tc.path, tc.body, map[string]string{"Sec-Fetch-Site": "cross-site"}, false)
+			assertBlocked(t, e, rec)
+		})
+	}
+}
+
+func TestSameSiteAndForeignOriginAuthPostsAreBlocked(t *testing.T) {
+	for _, tc := range stateChangingAuthCases {
+		t.Run(tc.name+" with Sec-Fetch-Site same-site", func(t *testing.T) {
+			e := newEnv(t)
+			rec := e.send(http.MethodPost, tc.path, tc.body, map[string]string{"Sec-Fetch-Site": "same-site"}, false)
+			assertBlocked(t, e, rec)
+		})
+		t.Run(tc.name+" with no Sec-Fetch-Site and a different Origin host", func(t *testing.T) {
+			e := newEnv(t)
+			rec := e.send(http.MethodPost, tc.path, tc.body, map[string]string{"Origin": "https://evil.example"}, false)
+			assertBlocked(t, e, rec)
+		})
+		t.Run(tc.name+" with no Sec-Fetch-Site and Origin null", func(t *testing.T) {
+			e := newEnv(t)
+			rec := e.send(http.MethodPost, tc.path, tc.body, map[string]string{"Origin": "null"}, false)
+			assertBlocked(t, e, rec)
+		})
+	}
+}
+
+func TestCrossSiteProfileUpdateIsBlocked(t *testing.T) {
+	e := newEnv(t)
+	rec := e.send(http.MethodPatch, "/api/users/me", patchBody, map[string]string{"Sec-Fetch-Site": "cross-site"}, true)
+	assertBlocked(t, e, rec)
+}
+
+func TestSameOriginAndHeaderlessRequestsStillWork(t *testing.T) {
+	variants := []struct {
+		name    string
+		headers map[string]string
+	}{
+		{"Sec-Fetch-Site same-origin", map[string]string{"Sec-Fetch-Site": "same-origin"}},
+		{"matching Origin and Host", map[string]string{"Origin": "http://example.com"}},
+		{"neither header", nil},
+	}
+	for _, v := range variants {
+		t.Run("login with "+v.name, func(t *testing.T) {
+			e := newEnv(t)
+			rec := e.send(http.MethodPost, "/api/auth/login", loginBody, v.headers, false)
+			if rec.Code == http.StatusForbidden {
+				t.Fatalf("status = 403, want the request to reach the handler (body %q)", rec.Body.String())
+			}
+			if e.authStore.calls == 0 {
+				t.Errorf("store was not called, want the request to reach the handler")
+			}
+		})
+		t.Run("register with "+v.name, func(t *testing.T) {
+			e := newEnv(t)
+			rec := e.send(http.MethodPost, "/api/auth/register", registerBody, v.headers, false)
+			if rec.Code != http.StatusCreated {
+				t.Fatalf("status = %d, want 201 (body %q)", rec.Code, rec.Body.String())
+			}
+			if e.authStore.calls != 1 {
+				t.Errorf("store calls = %d, want 1", e.authStore.calls)
+			}
+		})
+		t.Run("logout with "+v.name, func(t *testing.T) {
+			e := newEnv(t)
+			rec := e.send(http.MethodPost, "/api/auth/logout", "", v.headers, false)
+			if rec.Code != http.StatusNoContent {
+				t.Fatalf("status = %d, want 204", rec.Code)
+			}
+		})
+		t.Run("profile update with "+v.name, func(t *testing.T) {
+			e := newEnv(t)
+			rec := e.send(http.MethodPatch, "/api/users/me", patchBody, v.headers, true)
+			if rec.Code != http.StatusOK {
+				t.Fatalf("status = %d, want 200 (body %q)", rec.Code, rec.Body.String())
+			}
+			if e.usersStore.calls == 0 {
+				t.Errorf("store was not called, want the update to go through")
+			}
+		})
+	}
+}
+
+func TestCrossSiteReadIsNotBlocked(t *testing.T) {
+	e := newEnv(t)
+	rec := e.send(http.MethodGet, "/api/users/me", "", map[string]string{"Sec-Fetch-Site": "cross-site"}, true)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status = %d, want 200 (body %q)", rec.Code, rec.Body.String())
+	}
+	if e.usersStore.calls != 1 {
+		t.Errorf("store calls = %d, want 1", e.usersStore.calls)
+	}
+}
