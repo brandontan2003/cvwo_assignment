@@ -8,7 +8,7 @@
                     "type": "string"
                 },
                 "errorMessage": {
-                    "example": "username must be 3-30 characters",
+                    "example": "username must be 1-30 characters",
                     "type": "string"
                 }
             },

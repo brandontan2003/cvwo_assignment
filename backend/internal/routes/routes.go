@@ -16,6 +16,7 @@ type Handlers struct {
 
 func GetRoutes(h Handlers) func(r chi.Router) {
 	requireAuth := auth.RequireAuth(h.Tokens)
+	renewSession := auth.RenewSession(h.Tokens, h.Auth.CookieSecure)
 
 	return func(r chi.Router) {
 		r.Route("/api", func(r chi.Router) {
@@ -26,12 +27,19 @@ func GetRoutes(h Handlers) func(r chi.Router) {
 				r.Post("/logout", h.Auth.HandleLogout)
 			})
 
-			// Logged-in users only.
-			r.Route("/users", func(r chi.Router) {
-				r.Use(requireAuth)
-				r.Get("/me", h.Users.HandleGetMe)
-				r.Patch("/me", h.Users.HandleUpdateMe) // partial update: omitted fields are left unchanged
-				// r.Get("/{userID}", h.Users.HandleGetByID) // TODO -- Determined if it is needed. If not, remove this route and the handler.
+			// Everything else renews an active session, public reads included,
+			// so someone who only browses is not logged out. Not on /auth: a
+			// logout must not set the cookie again.
+			r.Group(func(r chi.Router) {
+				r.Use(renewSession)
+
+				// Logged-in users only.
+				r.Route("/users", func(r chi.Router) {
+					r.Use(requireAuth)
+					r.Get("/me", h.Users.HandleGetMe)
+					r.Patch("/me", h.Users.HandleUpdateMe) // partial update: omitted fields are left unchanged
+					// r.Get("/{userID}", h.Users.HandleGetByID) // TODO -- Determined if it is needed. If not, remove this route and the handler.
+				})
 			})
 		})
 	}

@@ -36,3 +36,19 @@ func TestRoutes(t *testing.T) {
 		})
 	}
 }
+
+func TestSpecUsesCurrentUsernameRule(t *testing.T) {
+	r := chi.NewRouter()
+	r.Group(Routes)
+
+	rec := httptest.NewRecorder()
+	r.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/swagger.json", nil))
+
+	body := rec.Body.String()
+	if !strings.Contains(body, "username must be 1-30 characters") {
+		t.Errorf("spec does not contain the 1-30 character username example")
+	}
+	if strings.Contains(body, "3-30 characters") {
+		t.Errorf("spec still contains the old 3-30 character username example")
+	}
+}

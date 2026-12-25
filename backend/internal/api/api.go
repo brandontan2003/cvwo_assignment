@@ -21,7 +21,7 @@ type SuccessResponse[T any] struct {
 // (the frontend switches on it); ErrorMessage is for humans and may change.
 type ErrorResponse struct {
 	ErrorCode    ErrorCode `json:"errorCode" swaggertype:"string" example:"VALIDATION_FAILED"`
-	ErrorMessage string    `json:"errorMessage" example:"username must be 3-30 characters"`
+	ErrorMessage string    `json:"errorMessage" example:"username must be 1-30 characters"`
 }
 
 // WriteSuccess sends { "result": result }. For lists use WriteList, which

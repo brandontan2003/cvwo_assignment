@@ -25,7 +25,7 @@ func Load() (Config, error) {
 		Port:         getEnv("PORT", "8000"),
 		DatabaseURL:  os.Getenv("DB_URL"),
 		JWTSecret:    []byte(os.Getenv("JWT_SECRET")),
-		TokenTTL:     24 * time.Hour,
+		TokenTTL:     time.Hour,
 		CookieSecure: getBool("COOKIE_SECURE", false),
 		DocsEnabled:  getBool("DOCS_ENABLED", false),
 	}

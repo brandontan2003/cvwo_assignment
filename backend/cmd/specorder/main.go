@@ -4,9 +4,10 @@
 // swag stores properties in a Go map, so its output is always sorted by name
 // (LoginRequest shows password before username). This reads the struct
 // declarations under the given source directory and re-emits the spec with
-// each definition's properties in declaration order. dev.sh runs it right
-// after swag.
+// each definition's properties in declaration order. Run it right after swag,
+// from backend/. Full regeneration:
 //
+//	go run github.com/swaggo/swag/cmd/swag@v1.16.6 init --quiet -g cmd/server/main.go -o internal/docs --outputTypes json --overridesFile .swaggo --parseInternal --parseDependencyLevel 1 --useStructName
 //	go run ./cmd/specorder internal/docs/swagger.json ./internal
 package main
 
