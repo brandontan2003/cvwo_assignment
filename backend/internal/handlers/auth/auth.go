@@ -4,6 +4,7 @@
 package auth
 
 import (
+	"context"
 	"errors"
 	"net/http"
 	"strings"
@@ -12,8 +13,8 @@ import (
 	coreauth "github.com/brandontan2003/cvwo_assignment/backend/internal/auth"
 	"github.com/brandontan2003/cvwo_assignment/backend/internal/dataaccess"
 	"github.com/brandontan2003/cvwo_assignment/backend/internal/models"
+	"github.com/brandontan2003/cvwo_assignment/backend/internal/validation"
 	"github.com/google/uuid"
-	"github.com/jackc/pgx/v5/pgxpool"
 	"golang.org/x/crypto/bcrypt"
 )
 
@@ -24,8 +25,14 @@ const invalidCredentials = "invalid username or password"
 // response timing would reveal which usernames are registered.
 var dummyHash, _ = bcrypt.GenerateFromPassword([]byte("timing-equaliser"), bcrypt.DefaultCost)
 
+// Store is the user data access the handlers need.
+type Store interface {
+	CreateUser(ctx context.Context, u models.User) (models.User, error)
+	GetUserByUsername(ctx context.Context, username string) (models.User, error)
+}
+
 type Handler struct {
-	DB           *pgxpool.Pool
+	Store        Store
 	Tokens       *coreauth.TokenService
 	CookieSecure bool
 }
@@ -66,7 +73,7 @@ func (h *Handler) HandleRegister(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	user, err := dataaccess.CreateUser(r.Context(), h.DB, models.User{
+	user, err := h.Store.CreateUser(r.Context(), models.User{
 		UserID:       id,
 		Username:     req.Username,
 		DisplayName:  req.DisplayName,
@@ -110,8 +117,12 @@ func (h *Handler) HandleLogin(w http.ResponseWriter, r *http.Request) {
 		api.WriteError(w, http.StatusBadRequest, api.CodeValidationFailed, "username and password are required")
 		return
 	}
+	if validation.HasNullByte(req.Username) {
+		api.WriteError(w, http.StatusBadRequest, api.CodeValidationFailed, "username can't contain null characters")
+		return
+	}
 
-	user, err := dataaccess.GetUserByUsername(r.Context(), h.DB, req.Username)
+	user, err := h.Store.GetUserByUsername(r.Context(), req.Username)
 	switch {
 	case errors.Is(err, dataaccess.ErrNotFound):
 		_ = bcrypt.CompareHashAndPassword(dummyHash, []byte(req.Password))

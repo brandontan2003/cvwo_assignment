@@ -18,14 +18,19 @@ var (
 	ErrUsernameTaken = errors.New("username already taken")
 )
 
+// UserStore reads and writes the users table.
+type UserStore struct{ db *pgxpool.Pool }
+
+func NewUserStore(db *pgxpool.Pool) *UserStore { return &UserStore{db: db} }
+
 const pgUniqueViolation = "23505"
 
 // userColumns must list exactly the db-tagged fields of models.User,
 // because pgx.RowToStructByName matches them strictly in both directions.
 const userColumns = `user_id, display_name, username, is_deleted, password_hash, google_sub, created_at, updated_at`
 
-func CreateUser(ctx context.Context, db *pgxpool.Pool, u models.User) (models.User, error) {
-	rows, _ := db.Query(ctx,
+func (s *UserStore) CreateUser(ctx context.Context, u models.User) (models.User, error) {
+	rows, _ := s.db.Query(ctx,
 		`INSERT INTO users (user_id, username, display_name, password_hash)
 		 VALUES ($1, $2, $3, $4)
 		 RETURNING `+userColumns,
@@ -42,22 +47,22 @@ func CreateUser(ctx context.Context, db *pgxpool.Pool, u models.User) (models.Us
 }
 
 // GetUserByID returns an active (not deleted) user.
-func GetUserByID(ctx context.Context, db *pgxpool.Pool, id uuid.UUID) (models.User, error) {
-	rows, _ := db.Query(ctx,
+func (s *UserStore) GetUserByID(ctx context.Context, id uuid.UUID) (models.User, error) {
+	rows, _ := s.db.Query(ctx,
 		`SELECT `+userColumns+` FROM users WHERE user_id = $1 AND is_deleted = false`, id)
 	return collectOneUser(rows)
 }
 
 // GetUserByUsername matches case-insensitively, the same way the unique index does.
-func GetUserByUsername(ctx context.Context, db *pgxpool.Pool, username string) (models.User, error) {
-	rows, _ := db.Query(ctx,
+func (s *UserStore) GetUserByUsername(ctx context.Context, username string) (models.User, error) {
+	rows, _ := s.db.Query(ctx,
 		`SELECT `+userColumns+` FROM users WHERE lower(username) = lower($1) AND is_deleted = false`, username)
 	return collectOneUser(rows)
 }
 
 // UpdateDisplayName sets display_name (nil clears it) for an active user.
-func UpdateDisplayName(ctx context.Context, db *pgxpool.Pool, id uuid.UUID, displayName *string) (models.User, error) {
-	rows, _ := db.Query(ctx,
+func (s *UserStore) UpdateDisplayName(ctx context.Context, id uuid.UUID, displayName *string) (models.User, error) {
+	rows, _ := s.db.Query(ctx,
 		`UPDATE users SET display_name = $2
 		 WHERE user_id = $1 AND is_deleted = false
 		 RETURNING `+userColumns,

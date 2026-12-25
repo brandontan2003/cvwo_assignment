@@ -8,6 +8,7 @@ import (
 
 	"github.com/brandontan2003/cvwo_assignment/backend/internal/auth"
 	"github.com/brandontan2003/cvwo_assignment/backend/internal/config"
+	"github.com/brandontan2003/cvwo_assignment/backend/internal/dataaccess"
 	"github.com/brandontan2003/cvwo_assignment/backend/internal/database"
 	authhandlers "github.com/brandontan2003/cvwo_assignment/backend/internal/handlers/auth"
 	"github.com/brandontan2003/cvwo_assignment/backend/internal/handlers/users"
@@ -16,7 +17,8 @@ import (
 )
 
 // API docs: swag reads the @ comments here and on each handler and writes
-// internal/docs/swagger.json. ./dev.sh regenerates it on every start.
+// internal/docs/swagger.json. How it is regenerated is described in
+// internal/docs/docs.go.
 //
 //	@title			CVWO Forum API
 //	@version		0.1.0
@@ -37,10 +39,11 @@ func main() {
 	defer db.Close()
 
 	// Composition root: every dependency is built once, here, and passed down.
+	userStore := dataaccess.NewUserStore(db)
 	tokens := auth.NewTokenService(cfg.JWTSecret, cfg.TokenTTL)
 	r := router.Setup(routes.Handlers{
-		Auth:   &authhandlers.Handler{DB: db, Tokens: tokens, CookieSecure: cfg.CookieSecure},
-		Users:  &users.Handler{DB: db},
+		Auth:   &authhandlers.Handler{Store: userStore, Tokens: tokens, CookieSecure: cfg.CookieSecure},
+		Users:  &users.Handler{Store: userStore},
 		Tokens: tokens,
 	}, cfg.DocsEnabled)
 

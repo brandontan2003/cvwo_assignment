@@ -3,6 +3,7 @@
 package users
 
 import (
+	"context"
 	"errors"
 	"net/http"
 
@@ -12,11 +13,16 @@ import (
 	"github.com/brandontan2003/cvwo_assignment/backend/internal/models"
 	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
-	"github.com/jackc/pgx/v5/pgxpool"
 )
 
+// Store is the user data access the handlers need.
+type Store interface {
+	GetUserByID(ctx context.Context, id uuid.UUID) (models.User, error)
+	UpdateDisplayName(ctx context.Context, id uuid.UUID, displayName *string) (models.User, error)
+}
+
 type Handler struct {
-	DB *pgxpool.Pool
+	Store Store
 }
 
 // HandleGetMe: GET /api/users/me. The frontend calls this on page load to
@@ -37,7 +43,7 @@ func (h *Handler) HandleGetMe(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	user, err := dataaccess.GetUserByID(r.Context(), h.DB, userID)
+	user, err := h.Store.GetUserByID(r.Context(), userID)
 	switch {
 	case errors.Is(err, dataaccess.ErrNotFound):
 		// Valid token, but the account was deleted after it was issued.
@@ -84,11 +90,11 @@ func (h *Handler) HandleUpdateMe(w http.ResponseWriter, r *http.Request) {
 			api.WriteError(w, http.StatusBadRequest, api.CodeValidationFailed, err.Error())
 			return
 		}
-		user, err = dataaccess.UpdateDisplayName(r.Context(), h.DB, userID, req.DisplayName.Value)
+		user, err = h.Store.UpdateDisplayName(r.Context(), userID, req.DisplayName.Value)
 	} else {
 		// Nothing to change ({}): still answer with the current profile, so the
 		// response is the same shape whatever was sent.
-		user, err = dataaccess.GetUserByID(r.Context(), h.DB, userID)
+		user, err = h.Store.GetUserByID(r.Context(), userID)
 	}
 	switch {
 	case errors.Is(err, dataaccess.ErrNotFound):
@@ -121,7 +127,7 @@ func (h *Handler) HandleGetByID(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	user, err := dataaccess.GetUserByID(r.Context(), h.DB, id)
+	user, err := h.Store.GetUserByID(r.Context(), id)
 	switch {
 	case errors.Is(err, dataaccess.ErrNotFound):
 		api.WriteError(w, http.StatusNotFound, api.CodeUserNotFound, "user not found")
