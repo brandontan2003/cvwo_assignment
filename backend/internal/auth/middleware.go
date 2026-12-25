@@ -2,6 +2,7 @@ package auth
 
 import (
 	"context"
+	"log"
 	"net/http"
 	"time"
 
@@ -26,14 +27,34 @@ func RequireAuth(tokens *TokenService) func(http.Handler) http.Handler {
 				return
 			}
 
-			userID, err := tokens.Parse(cookie.Value)
+			sess, err := tokens.Parse(cookie.Value)
 			if err != nil {
 				api.WriteError(w, http.StatusUnauthorized, api.CodeSessionExpired, "session expired, please log in again")
 				return
 			}
 
-			ctx := context.WithValue(r.Context(), contextKey{}, userID)
+			ctx := context.WithValue(r.Context(), contextKey{}, sess.UserID)
 			next.ServeHTTP(w, r.WithContext(ctx))
+		})
+	}
+}
+
+// RenewSession extends a valid session that is close to expiring by setting a
+// fresh cookie before the next handler runs. It never rejects a request.
+func RenewSession(tokens *TokenService, secure bool) func(http.Handler) http.Handler {
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if cookie, err := r.Cookie(CookieName); err == nil {
+				if sess, err := tokens.Parse(cookie.Value); err == nil {
+					token, ttl, ok, err := tokens.Renew(sess)
+					if err != nil {
+						log.Printf("renew session: %v", err)
+					} else if ok {
+						SetTokenCookie(w, token, ttl, secure)
+					}
+				}
+			}
+			next.ServeHTTP(w, r)
 		})
 	}
 }
@@ -54,7 +75,7 @@ func SetTokenCookie(w http.ResponseWriter, token string, ttl time.Duration, secu
 		MaxAge:   int(ttl.Seconds()),
 		HttpOnly: true,
 		Secure:   secure,
-		SameSite: http.SameSiteLaxMode,
+		SameSite: http.SameSiteStrictMode,
 	})
 }
 
@@ -67,6 +88,6 @@ func ClearTokenCookie(w http.ResponseWriter, secure bool) {
 		MaxAge:   -1,
 		HttpOnly: true,
 		Secure:   secure,
-		SameSite: http.SameSiteLaxMode,
+		SameSite: http.SameSiteStrictMode,
 	})
 }
