@@ -15,7 +15,10 @@ export type AuthContextValue = AuthState & {
     login: (body: LoginRequest) => Promise<void>;
     register: (body: RegisterRequest) => Promise<void>;
     logout: () => Promise<void>;
-    /** Replace the stored user after a profile change. */
+    /**
+     * Replace the stored user after a profile change. Ignored when that user is
+     * no longer logged in (for example, a save answered after logout).
+     */
     setUser: (user: Session) => void;
     /** Call when any request fails with a logged-out code (see isLoggedOutError). */
     markLoggedOut: () => void;
