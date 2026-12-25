@@ -154,10 +154,11 @@ func (h *Handler) HandleLogin(w http.ResponseWriter, r *http.Request) {
 }
 
 // HandleLogout: POST /api/auth/logout. JWTs are stateless, so logging out means
-// deleting the cookie; the token itself stays valid until it expires.
+// deleting the cookie; a copy of the token stays valid until it expires, and can be
+// renewed for up to 7 days after login.
 //
 //	@Summary		Log out
-//	@Description	Clears the session cookie. A copy of the token stays valid until it expires.
+//	@Description	Clears the session cookie. A copy of the token stays valid until it expires, and can be renewed for up to 7 days after login.
 //	@Tags			auth
 //	@Success		204	"Logged out; cookie cleared"
 //	@Router			/auth/logout [post]

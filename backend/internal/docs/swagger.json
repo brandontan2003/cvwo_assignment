@@ -157,7 +157,7 @@
         },
         "/auth/logout": {
             "post": {
-                "description": "Clears the session cookie. A copy of the token stays valid until it expires.",
+                "description": "Clears the session cookie. A copy of the token stays valid until it expires, and can be renewed for up to 7 days after login.",
                 "responses": {
                     "204": {
                         "description": "Logged out; cookie cleared"
