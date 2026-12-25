@@ -1,6 +1,6 @@
 module github.com/brandontan2003/cvwo_assignment/backend
 
-go 1.26.0
+go 1.27.0
 
 require (
 	github.com/go-chi/chi/v5 v5.5.1-0.20261018133412-04f7f55a7b5d

@@ -52,6 +52,23 @@ func TestOptionalWrongType(t *testing.T) {
 		`{"errorCode":"INVALID_REQUEST_BODY","errorMessage":"field \"name\" must be a string"}`)
 }
 
+type twoFieldBody struct {
+	Name  Optional[string] `json:"name"`
+	Title Optional[string] `json:"title"`
+}
+
+// A wrong type in the second of two Optional fields names that field.
+func TestOptionalWrongTypeSecondField(t *testing.T) {
+	var got twoFieldBody
+	rec := httptest.NewRecorder()
+	req := httptest.NewRequest(http.MethodPatch, "/", strings.NewReader(`{"name":"a","title":123}`))
+	if DecodeJSON(rec, req, &got) {
+		t.Fatal("DecodeJSON accepted a number for a string field")
+	}
+	assertResponse(t, rec, http.StatusBadRequest,
+		`{"errorCode":"INVALID_REQUEST_BODY","errorMessage":"field \"title\" must be a string"}`)
+}
+
 func ptr[T any](v T) *T { return &v }
 
 func equalPtr[T comparable](a, b *T) bool {

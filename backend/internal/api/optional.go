@@ -1,6 +1,9 @@
 package api
 
-import "encoding/json"
+import (
+	"encoding/json/jsontext"
+	"encoding/json/v2"
+)
 
 // Optional is a request field that can be told apart in three states, which a
 // plain *T cannot do (it reads both a missing field and null as nil):
@@ -16,18 +19,11 @@ type Optional[T any] struct {
 	Value *T
 }
 
-// UnmarshalJSON runs only when the key is present in the body, so reaching it
-// at all is what marks the field as Set.
-func (o *Optional[T]) UnmarshalJSON(data []byte) error {
+// UnmarshalJSONFrom runs only when the key is present in the body, so reaching
+// it at all is what marks the field as Set. It takes the decoder rather than
+// the raw bytes (UnmarshalJSON) because the decoder knows the field's path, so
+// a wrong type is reported with the field name. A null leaves Value nil.
+func (o *Optional[T]) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
 	o.Set = true
-	if string(data) == "null" {
-		o.Value = nil
-		return nil
-	}
-	var v T
-	if err := json.Unmarshal(data, &v); err != nil {
-		return err // encoding/json adds the field name, so DecodeJSON's message still names it
-	}
-	o.Value = &v
-	return nil
+	return json.UnmarshalDecode(dec, &o.Value)
 }
