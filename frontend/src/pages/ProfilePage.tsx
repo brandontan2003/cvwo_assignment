@@ -85,7 +85,10 @@ const ProfilePage: React.FC = () => {
         <AuthCard title="Your profile">
             <Box component="form" onSubmit={handleSubmit} noValidate>
                 <Stack spacing={2}>
-                    <Typography color="textSecondary">
+                    <Typography variant="h6" component="p" sx={{ overflowWrap: "anywhere" }}>
+                        {me.displayName ?? me.username}
+                    </Typography>
+                    <Typography color="textSecondary" sx={{ overflowWrap: "anywhere" }}>
                         {`@${me.username} · joined ${new Date(me.createdAt).toLocaleDateString()}`}
                     </Typography>
                     {saveError && <Alert severity="error">{saveError}</Alert>}
