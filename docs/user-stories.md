@@ -66,6 +66,9 @@ The mid-assignment write-up is due 3 Jan (during Stage 2); the final submission 
 - **Given** my username is over 30 characters, or my password is shorter than 15 or longer than 64 characters  
   **When** I submit  
   **Then** I see the length rule, and the API returns 400 even if the UI check is bypassed
+- **Given** my username or display name contains an emoji, a control character (such as a line break) or an invisible character  
+  **When** I submit  
+  **Then** the API returns 400 and I see the rule. Letters in any language, spaces and symbols such as € are allowed
 - **Given** my password is 64 characters or fewer but over 72 bytes (possible with emoji or non-Latin characters)  
   **When** I submit  
   **Then** the API returns 400, because bcrypt ignores everything after 72 bytes
@@ -159,6 +162,9 @@ The mid-assignment write-up is due 3 Jan (during Stage 2); the final submission 
 - **Given** the display name is over 50 characters  
   **When** I save  
   **Then** the API returns 400 and nothing changes
+- **Given** the display name contains an emoji, a control character (such as a line break) or an invisible character  
+  **When** I save  
+  **Then** the API returns 400 and nothing changes
 - **Given** I am not logged in  
   **When** I send the request  
   **Then** the API returns 401 and nothing changes
@@ -236,6 +242,9 @@ The mid-assignment write-up is due 3 Jan (during Stage 2); the final submission 
 - **Given** the title is empty or over 50 characters  
   **When** I submit  
   **Then** the API returns 400 and I see the rule
+- **Given** the title or description contains an emoji, or the title has only invisible characters  
+  **When** I submit  
+  **Then** the API returns 400 and I see the rule
 - **Given** I am not logged in  
   **When** I send the request  
   **Then** the API returns 401 and nothing changes
@@ -261,6 +270,9 @@ The mid-assignment write-up is due 3 Jan (during Stage 2); the final submission 
 - **Given** the new title is taken by another topic  
   **When** I save  
   **Then** the API returns 409
+- **Given** the new title or description contains an emoji, or the new title has only invisible characters  
+  **When** I save  
+  **Then** the API returns 400 and nothing changes
 - **Given** I am not logged in  
   **When** I send the request  
   **Then** the API returns 401 and nothing changes
@@ -351,6 +363,9 @@ The mid-assignment write-up is due 3 Jan (during Stage 2); the final submission 
 - **Given** the title is empty or over 200 characters, or the body is empty or over 10,000  
   **When** I submit  
   **Then** the API returns 400 and I see the rule
+- **Given** the title or body contains an emoji, or has only invisible characters  
+  **When** I submit  
+  **Then** the API returns 400 and I see the rule
 - **Given** the topic doesn't exist  
   **When** I submit  
   **Then** the API returns 404
@@ -374,6 +389,9 @@ The mid-assignment write-up is due 3 Jan (during Stage 2); the final submission 
   **When** I save a new title (1-200) or body (1-10,000 characters)  
   **Then** it is updated and shows 'edited'
 - **Given** the new title or body is empty or too long  
+  **When** I save  
+  **Then** the API returns 400 and nothing changes
+- **Given** the new title or body contains an emoji, or has only invisible characters  
   **When** I save  
   **Then** the API returns 400 and nothing changes
 - **Given** I am not logged in  
@@ -468,6 +486,9 @@ The mid-assignment write-up is due 3 Jan (during Stage 2); the final submission 
 - **Given** the comment is empty or over 10,000 characters  
   **When** I submit  
   **Then** the API returns 400
+- **Given** the comment contains an emoji, or has only invisible characters  
+  **When** I submit  
+  **Then** the API returns 400 and I see the rule
 - **Given** the post doesn't exist or was deleted  
   **When** I submit  
   **Then** the API returns 404
@@ -491,6 +512,9 @@ The mid-assignment write-up is due 3 Jan (during Stage 2); the final submission 
   **When** I save new text of 1-10,000 characters  
   **Then** it is updated and shows 'edited'
 - **Given** the new text is empty or over 10,000 characters  
+  **When** I save  
+  **Then** the API returns 400 and nothing changes
+- **Given** the new text contains an emoji, or has only invisible characters  
   **When** I save  
   **Then** the API returns 400 and nothing changes
 - (Not the owner: see the ownership story.)
