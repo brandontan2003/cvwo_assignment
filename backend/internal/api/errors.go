@@ -12,6 +12,8 @@ const (
 	CodeValidationFailed   ErrorCode = "VALIDATION_FAILED"
 	CodeInternalError      ErrorCode = "INTERNAL_ERROR"
 	CodeInvalidPagination  ErrorCode = "INVALID_PAGINATION" // bad ?page= or ?pageSize=
+	CodeNotFound           ErrorCode = "NOT_FOUND"          // no route matches the URL
+	CodeMethodNotAllowed   ErrorCode = "METHOD_NOT_ALLOWED" // the URL exists, but not for this method
 
 	// Auth
 	CodeNotLoggedIn        ErrorCode = "NOT_LOGGED_IN"
