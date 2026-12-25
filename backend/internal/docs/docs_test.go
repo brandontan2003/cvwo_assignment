@@ -1,6 +1,7 @@
 package docs
 
 import (
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -50,5 +51,26 @@ func TestSpecUsesCurrentUsernameRule(t *testing.T) {
 	}
 	if strings.Contains(body, "3-30 characters") {
 		t.Errorf("spec still contains the old 3-30 character username example")
+	}
+}
+
+func TestSpecHasNoUserByIDPath(t *testing.T) {
+	r := chi.NewRouter()
+	r.Group(Routes)
+
+	rec := httptest.NewRecorder()
+	r.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/swagger.json", nil))
+
+	var spec struct {
+		Paths map[string]json.RawMessage `json:"paths"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &spec); err != nil {
+		t.Fatalf("spec is not JSON: %v", err)
+	}
+	if _, ok := spec.Paths["/users/me"]; !ok {
+		t.Errorf("spec lost /users/me; paths = %v", len(spec.Paths))
+	}
+	if _, ok := spec.Paths["/users/{userID}"]; ok {
+		t.Errorf("spec still lists /users/{userID}")
 	}
 }

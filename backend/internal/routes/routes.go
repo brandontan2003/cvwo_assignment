@@ -38,7 +38,6 @@ func GetRoutes(h Handlers) func(r chi.Router) {
 					r.Use(requireAuth)
 					r.Get("/me", h.Users.HandleGetMe)
 					r.Patch("/me", h.Users.HandleUpdateMe) // partial update: omitted fields are left unchanged
-					// r.Get("/{userID}", h.Users.HandleGetByID) // TODO -- Determined if it is needed. If not, remove this route and the handler.
 				})
 			})
 		})
