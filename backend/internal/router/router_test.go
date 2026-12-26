@@ -167,6 +167,18 @@ func TestUnknownURLInsideLoginProtectedGroup(t *testing.T) {
 	})
 }
 
+func TestUserByIDRouteIsGone(t *testing.T) {
+	e := newEnv(t)
+	id := e.usersStore.user.UserID.String()
+
+	rec := e.do(http.MethodGet, "/api/users/"+id, true)
+
+	assertEnvelope(t, rec, http.StatusNotFound, "NOT_FOUND", "no such endpoint")
+	if e.authStore.calls+e.usersStore.calls != 0 {
+		t.Errorf("store was called for a removed route")
+	}
+}
+
 func TestWrongMethodReturnsMethodNotAllowedEnvelope(t *testing.T) {
 	t.Run("login accepts only POST", func(t *testing.T) {
 		e := newEnv(t)

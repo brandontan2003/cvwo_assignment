@@ -39,9 +39,9 @@ func TestWriteList(t *testing.T) {
 
 func TestWriteError(t *testing.T) {
 	rec := httptest.NewRecorder()
-	WriteError(rec, http.StatusNotFound, CodeUserNotFound, "user not found")
+	WriteError(rec, http.StatusConflict, CodeUsernameTaken, "username taken")
 
-	assertResponse(t, rec, http.StatusNotFound, `{"errorCode":"USER_NOT_FOUND","errorMessage":"user not found"}`)
+	assertResponse(t, rec, http.StatusConflict, `{"errorCode":"USERNAME_TAKEN","errorMessage":"username taken"}`)
 }
 
 func TestWriteUnencodableFallsBackTo500(t *testing.T) {

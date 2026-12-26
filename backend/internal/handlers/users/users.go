@@ -1,4 +1,4 @@
-// Package users serves /api/users: reading profiles and editing your own.
+// Package users serves /api/users: reading and editing your own profile.
 // Every route here requires login; see routes.go.
 package users
 
@@ -11,7 +11,6 @@ import (
 	"github.com/brandontan2003/cvwo_assignment/backend/internal/auth"
 	"github.com/brandontan2003/cvwo_assignment/backend/internal/dataaccess"
 	"github.com/brandontan2003/cvwo_assignment/backend/internal/models"
-	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
 )
 
@@ -102,38 +101,6 @@ func (h *Handler) HandleUpdateMe(w http.ResponseWriter, r *http.Request) {
 		return
 	case err != nil:
 		api.WriteInternalError(w, "update user", err)
-		return
-	}
-	api.WriteSuccess(w, http.StatusOK, toUserResponse(user))
-}
-
-// HandleGetByID: GET /api/users/{userID}
-//
-//	@Summary		Get a user's public profile
-//	@Description	Requires login (access_token cookie).
-//	@Tags			users
-//	@Produce		json
-//	@Param			userID	path		string	true	"User ID"	format(uuid)
-//	@Success		200		{object}	api.SuccessResponse[UserResponse]
-//	@Failure		400		{object}	api.ErrorResponse	"Invalid user ID"
-//	@Failure		401		{object}	api.ErrorResponse
-//	@Failure		404		{object}	api.ErrorResponse	"User not found"
-//	@Failure		500		{object}	api.ErrorResponse
-//	@Router			/users/{userID} [get]
-func (h *Handler) HandleGetByID(w http.ResponseWriter, r *http.Request) {
-	id, err := uuid.Parse(chi.URLParam(r, "userID"))
-	if err != nil {
-		api.WriteError(w, http.StatusBadRequest, api.CodeInvalidUserID, "invalid user id")
-		return
-	}
-
-	user, err := h.Store.GetUserByID(r.Context(), id)
-	switch {
-	case errors.Is(err, dataaccess.ErrNotFound):
-		api.WriteError(w, http.StatusNotFound, api.CodeUserNotFound, "user not found")
-		return
-	case err != nil:
-		api.WriteInternalError(w, "get user", err)
 		return
 	}
 	api.WriteSuccess(w, http.StatusOK, toUserResponse(user))

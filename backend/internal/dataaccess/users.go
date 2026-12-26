@@ -61,9 +61,13 @@ func (s *UserStore) GetUserByUsername(ctx context.Context, username string) (mod
 }
 
 // UpdateDisplayName sets display_name (nil clears it) for an active user.
+// updated_at moves only when the name really changes.
+// The ::varchar casts are needed so Postgres accepts $2 used twice.
 func (s *UserStore) UpdateDisplayName(ctx context.Context, id uuid.UUID, displayName *string) (models.User, error) {
 	rows, _ := s.db.Query(ctx,
-		`UPDATE users SET display_name = $2
+		`UPDATE users
+		 SET display_name = $2::varchar,
+		     updated_at = CASE WHEN display_name IS DISTINCT FROM $2::varchar THEN now() ELSE updated_at END
 		 WHERE user_id = $1 AND is_deleted = false
 		 RETURNING `+userColumns,
 		id, displayName)

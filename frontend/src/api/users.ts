@@ -10,8 +10,3 @@ export function getMe(signal?: AbortSignal): Promise<User> {
 export function updateMe(body: UpdateMeRequest, signal?: AbortSignal): Promise<User> {
     return request<User>("PATCH", "/users/me", { body, signal });
 }
-
-/** GET /users/{userId} */
-export function getUser(userId: string, signal?: AbortSignal): Promise<User> {
-    return request<User>("GET", `/users/${encodeURIComponent(userId)}`, { signal });
-}

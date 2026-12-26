@@ -50,7 +50,19 @@ const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => 
         setState({ status: "loggedOut", user: null });
     }, []);
 
-    const setUser = useCallback((user: Session) => setState({ status: "loggedIn", user: toSession(user) }), []);
+    // A profile save can be answered after the user logged out. Only update when we're
+    // still logged in as that same user, so a late answer can't log them back in.
+    // The check is inside the functional update so it sees the latest state and
+    // setUser stays stable.
+    const setUser = useCallback(
+        (user: Session) =>
+            setState((current) =>
+                current.status === "loggedIn" && current.user.userId === user.userId
+                    ? { status: "loggedIn", user: toSession(user) }
+                    : current,
+            ),
+        [],
+    );
 
     const markLoggedOut = useCallback(() => setState({ status: "loggedOut", user: null }), []);
 
