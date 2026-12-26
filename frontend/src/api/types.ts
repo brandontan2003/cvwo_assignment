@@ -31,6 +31,8 @@ export const SERVER_ERROR_CODES = [
     "ACCOUNT_NOT_FOUND",
     // Users
     "USERNAME_TAKEN",
+    "INVALID_USER_ID",
+    "USER_NOT_FOUND",
 ] as const;
 
 export type ServerErrorCode = (typeof SERVER_ERROR_CODES)[number];

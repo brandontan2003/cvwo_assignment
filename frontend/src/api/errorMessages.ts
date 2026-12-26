@@ -23,6 +23,8 @@ const MESSAGES = {
     INVALID_CREDENTIALS: "Invalid username or password",
     ACCOUNT_NOT_FOUND: "This account no longer exists.",
     USERNAME_TAKEN: "Username already exists",
+    INVALID_USER_ID: "That user link is broken.",
+    USER_NOT_FOUND: "That user doesn't exist.",
     NETWORK_ERROR: "Can't reach the server. Check your connection and try again.",
     UNEXPECTED_RESPONSE: "Something went wrong. Please try again.",
 } satisfies Record<ErrorCode, string | null>;

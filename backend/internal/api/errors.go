@@ -24,4 +24,6 @@ const (
 
 	// Users
 	CodeUsernameTaken ErrorCode = "USERNAME_TAKEN"
+	CodeInvalidUserID ErrorCode = "INVALID_USER_ID"
+	CodeUserNotFound  ErrorCode = "USER_NOT_FOUND"
 )
